@@ -70,9 +70,9 @@ class CasetaModernizationTest extends TestCase
         $this->get('/certificate/create?caseta_id='.$caseta->id)->assertOk()->assertSee('Persona de prueba');
         $this->assertDatabaseCount('certificates', 0);
     }
-    public function test_location_requires_confirmation_valid_ranges_and_a_manual_reason(): void
+    public function test_caseta_location_keeps_range_and_gps_validation(): void
     {
-        foreach ([['lat'=>91], ['lng'=>181], ['location_confirmed'=>0], ['location_reason'=>''], ['location_source'=>'EXISTING']] as $invalid) {
+        foreach ([['lat'=>91], ['lng'=>181], ['location_source'=>'EXISTING']] as $invalid) {
             $this->post('/casetas', $this->data($invalid))->assertSessionHasErrors();
         }
         $this->assertDatabaseCount('casetas', 0);
@@ -80,6 +80,21 @@ class CasetaModernizationTest extends TestCase
         $this->post('/casetas', $this->data(['location_source'=>'GPS', 'accuracy'=>5, 'located_at'=>now()->subMinutes(11)->toIso8601String()]))->assertSessionHasErrors('located_at');
         $this->post('/casetas', $this->data(['location_source'=>'GPS', 'accuracy'=>5, 'located_at'=>now()->toIso8601String()]))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('casetas', ['location_source'=>'GPS','accuracy'=>5]);
+    }
+    public function test_caseta_can_be_created_and_updated_without_confirmation_or_manual_reason(): void
+    {
+        $data = $this->data();
+        unset($data['location_confirmed'], $data['location_reason']);
+        $this->get('/casetas/nueva')->assertOk()->assertDontSee('Confirmar este punto')->assertSee('Motivo de ubicación manual (opcional)');
+        $this->post('/casetas', $data)->assertSessionHasNoErrors()->assertRedirect();
+        $caseta = Caseta::firstOrFail();
+        $this->assertNull($caseta->location_reason);
+        $this->assertSame('MANUAL', $caseta->location_source);
+        $this->post('/casetas/'.$caseta->id.'/editar', array_replace($data, ['lat'=>-19.6, 'location_confirmed'=>0, 'location_reason'=>'']))
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertEquals(-19.6, $caseta->fresh()->lat);
+        $this->assertNull($caseta->fresh()->location_reason);
+        $this->get('/casetas/'.$caseta->id.'/editar')->assertOk()->assertDontSee('Confirmar este punto');
     }
     public function test_three_notices_turn_red_at_exactly_48_hours_and_fourth_is_blocked(): void
     {

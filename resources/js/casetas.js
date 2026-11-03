@@ -8,6 +8,8 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
             const lat = root.querySelector('[data-lat]'), lng = root.querySelector('[data-lng]');
             const map = makeMap(root.querySelector('[data-location-map]'));
             const readonly = root.dataset.readonly === '1';
+            const requireConfirmation = root.dataset.requireConfirmation !== '0';
+            const requireManualReason = root.dataset.requireManualReason !== '0';
             const source = root.querySelector('[data-source]'), accuracy = root.querySelector('[data-accuracy]');
             const located = root.querySelector('[data-located-at]'), confirmed = root.querySelector('[data-confirmed]');
             const status = root.querySelector('[data-location-status]'), reason = root.querySelector('[data-location-reason]');
@@ -27,7 +29,7 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
             if (readonly) return;
             const manual = center => {
                 stop(); source.value = 'MANUAL'; accuracy.value = ''; located.value = ''; confirmed.value = '0';
-                status.textContent = 'Punto manual. Indique el motivo y confirme la ubicación.'; draw(center);
+                status.textContent = requireConfirmation ? 'Punto manual. Indique el motivo y confirme la ubicación.' : 'Punto manual seleccionado. Puede guardar la caseta; el motivo es opcional.'; draw(center);
             };
             lat.addEventListener('input', () => manual(false));
             lng.addEventListener('input', () => manual(false));
@@ -41,22 +43,23 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
                         lat.value = position.coords.latitude.toFixed(7); lng.value = position.coords.longitude.toFixed(7);
                         accuracy.value = position.coords.accuracy; located.value = new Date(position.timestamp).toISOString(); confirmed.value = '0';
                         const warning = position.coords.accuracy > (cfg.accuracy_warning_meters || 25);
-                        status.textContent = 'Precisión estimada: ±' + Math.round(position.coords.accuracy) + ' m. ' + (warning ? 'Precisión baja: reintente o corrija el punto con un motivo.' : 'Verifique el punto y confirme la ubicación.');
+                        status.textContent = 'Precisión estimada: ±' + Math.round(position.coords.accuracy) + ' m. ' + (warning ? (requireManualReason ? 'Precisión baja: reintente o corrija el punto con un motivo.' : 'Precisión baja: reintente o corrija el punto.') : (requireConfirmation ? 'Verifique el punto y confirme la ubicación.' : 'Ubicación capturada. Puede guardar la caseta.'));
                         draw(true);
                     },
-                    onError: (error, reading) => { status.textContent = locationError(error) + (reading ? ' Se conserva la mejor lectura; confirme o reintente.' : ' Puede seleccionar un punto manual con su motivo.'); },
-                    onComplete: () => { if (confirmed.value !== '1') status.textContent += ' Captura finalizada; confirme el punto o reintente.'; }
+                    onError: (error, reading) => { status.textContent = locationError(error) + (reading ? (requireConfirmation ? ' Se conserva la mejor lectura; confirme o reintente.' : ' Se conserva la mejor lectura; puede guardar o reintentar.') : (requireManualReason ? ' Puede seleccionar un punto manual con su motivo.' : ' Puede seleccionar un punto manual.')); },
+                    onComplete: () => { if (requireConfirmation && confirmed.value !== '1') status.textContent += ' Captura finalizada; confirme el punto o reintente.'; }
                 });
             });
-            root.querySelector('[data-confirm-location]').addEventListener('click', () => {
+            root.querySelector('[data-confirm-location]')?.addEventListener('click', () => {
                 if (!valid()) { status.textContent = 'Ingrese coordenadas válidas o capture el GPS.'; return; }
                 if (!source.value) source.value = 'MANUAL';
-                if (source.value === 'MANUAL' && !reason.value.trim()) { status.textContent = 'Indique el motivo de la ubicación manual.'; reason.focus(); return; }
+                if (requireManualReason && source.value === 'MANUAL' && !reason.value.trim()) { status.textContent = 'Indique el motivo de la ubicación manual.'; reason.focus(); return; }
                 if (source.value === 'GPS' && (!located.value || Date.now() - Date.parse(located.value) > 600000)) { status.textContent = 'La lectura GPS es antigua. Capture una ubicación nueva.'; return; }
                 stop(); confirmed.value = '1'; status.textContent = 'Ubicación confirmada · ' + (source.value === 'GPS' ? 'GPS ±' + Math.round(+accuracy.value) + ' m' : source.value === 'EXISTING' ? 'Ubicación registrada' : 'Punto manual');
             });
             root.closest('form')?.addEventListener('submit', e => {
-                if (confirmed.value !== '1') { e.preventDefault(); status.textContent = 'Confirme la ubicación antes de guardar.'; root.scrollIntoView({block: 'center'}); }
+                if (requireConfirmation && confirmed.value !== '1') { e.preventDefault(); status.textContent = 'Confirme la ubicación antes de guardar.'; root.scrollIntoView({block: 'center'}); }
+                else if (!requireConfirmation) stop();
             });
             window.addEventListener('pagehide', stop);
         });

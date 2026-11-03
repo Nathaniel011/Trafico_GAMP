@@ -98,7 +98,7 @@ class CasetaController extends Controller
             'number' => ['required', 'string', 'max:80', Rule::unique('casetas')->ignore($caseta?->id)],
             'owner' => 'required|string|max:255', 'document' => 'required|string|max:80', 'phone' => 'nullable|string|max:80',
             'address' => 'required|string|max:255', 'license_verification' => 'nullable|in:UNKNOWN,NO_LICENSE', 'declared_no_license' => 'nullable|boolean', 'observations' => 'nullable|string|max:5000',
-        ] + LocationRules::rules(true));
+        ] + LocationRules::rules(true, requireConfirmation: false, requireManualReason: false));
         LocationRules::verifyExisting($request, $caseta);
         unset($data['location_confirmed']);
         $data['license_verification'] = $data['license_verification'] ?? ($caseta?->license_verification ?? 'UNKNOWN');

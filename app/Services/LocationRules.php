@@ -4,18 +4,19 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 class LocationRules
 {
-    public static function rules(bool $capture = false): array
+    public static function rules(bool $capture = false, bool $requireConfirmation = true, bool $requireManualReason = true): array
     {
         $rules = ['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180'];
         if ($capture) {
             $rules += [
-                'location_confirmed' => 'accepted', 'location_source' => 'required|in:GPS,MANUAL,EXISTING',
+                'location_source' => 'required|in:GPS,MANUAL,EXISTING',
                 'accuracy' => 'required_if:location_source,GPS|nullable|numeric|gt:0|max:100000',
                 'located_at' => ['bail', 'required_if:location_source,GPS', 'nullable', 'date', function ($attribute, $value, $fail) {
                     if (request('location_source') === 'GPS' && (\Carbon\Carbon::parse($value)->lt(now()->subMinutes(10)) || \Carbon\Carbon::parse($value)->gt(now()->addMinute()))) $fail('Capture una lectura GPS reciente.');
                 }],
-                'location_reason' => 'required_if:location_source,MANUAL|nullable|string|max:1000',
+                'location_reason' => ($requireManualReason ? 'required_if:location_source,MANUAL|' : '').'nullable|string|max:1000',
             ];
+            if ($requireConfirmation) $rules['location_confirmed'] = 'accepted';
         }
         return $rules;
     }
