@@ -12,7 +12,7 @@
             <a href="{{ route('certificate.showmap', $model->id) }}" class="btn btn-primary">Ubicación en mapa</a>
             <button type="button" class="btn btn-outline-primary" data-capture-retry>Actualizar croquis</button>
         </div>
-        <p role="status" aria-live="polite" data-capture-status>Preparando el croquis con Leaflet y OpenStreetMap…</p>
+        <p role="status" aria-live="polite" data-capture-status>Preparando el croquis…</p>
         <div style="max-width:100%;overflow:auto" data-capture-preview>
             <div data-capture-map style="width:640px;height:400px;"></div>
         </div>

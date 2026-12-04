@@ -454,7 +454,7 @@ class CertificateController extends Controller
             // Reserve exactly the image height plus separation before any report text.
             PDF::SetY($mapY + $mapHeight + 5);
         } else {
-            PDF::MultiCell(0, 12, "Croquis no disponible. Ubicación registrada: $lat, $lng. Abra la ficha del certificado para preparar la captura de Leaflet y OpenStreetMap.", 1, 'C');
+            PDF::MultiCell(0, 12, "Croquis no disponible. Ubicación registrada: $lat, $lng. Abra la ficha del certificado para preparar el croquis.", 1, 'C');
             PDF::Ln(5);
         }
         PDF::SetFont('times', 'B', 12);

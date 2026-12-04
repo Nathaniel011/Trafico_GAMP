@@ -6,6 +6,7 @@ export function createMap(element, zoom = 16) {
     }
     const cfg = window.TraficoMaps || {};
     const map = L.map(element).setView(cfg.center || [-19.5889181, -65.7539971], zoom);
+    map.attributionControl.setPrefix(false);
     L.tileLayer(cfg.tiles_url, {attribution: cfg.attribution, maxZoom: cfg.max_zoom || 19}).addTo(map)
         .on('tileerror', () => element.setAttribute('aria-label', 'Cartografía sin conexión; las coordenadas siguen disponibles'));
     L.control.scale({imperial: false}).addTo(map);

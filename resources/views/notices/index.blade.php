@@ -8,7 +8,7 @@
 <label>Número oficial<input class="form-control" name="number" value="{{ request('number') }}" maxlength="80"></label>
 <label>Gestión<input class="form-control" name="year" type="number" min="2000" max="2200" value="{{ request('year') }}" placeholder="Todas"></label>
 <button class="btn btn-primary" type="submit">Buscar</button><a href="{{ route('notices.index', ['mode'=>$mode]) }}">Limpiar</a></form>
-<p>{{ $list->total() }} notificaciones encontradas.</p>
+<p class="field-result-summary"><strong>{{ $list->total() }}</strong> {{ $list->total() === 1 ? 'notificación encontrada' : 'notificaciones encontradas' }}</p>
 <div class="table-responsive"><table class="table field-table" id="main-table"><thead><tr><th>Nro. / gestión</th><th>Fecha</th><th>Caseta / propietario</th><th>Dirección</th><th>Aviso y plazo</th><th>Retiro</th><th>Detalle</th></tr></thead><tbody>
 @forelse($list as $model)
 @php($state = $model->controlState())

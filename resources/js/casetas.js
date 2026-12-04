@@ -1,5 +1,5 @@
-import {casetaPopup} from './caseta-popup.js';
-import {createMap as makeMap, captureBestPosition, locationError} from './map-support.js';
+import { casetaPopup } from './caseta-popup.js';
+import { createMap as makeMap, captureBestPosition, locationError } from './map-support.js';
 (() => {
     'use strict';
     const ready = () => {
@@ -18,10 +18,10 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
             const draw = (center = false) => {
                 if (!map || !valid()) return;
                 const position = [+lat.value, +lng.value];
-                if (!marker) marker = L.circleMarker(position, {radius: 8, color: '#175d95', fillOpacity: 1}).addTo(map);
+                if (!marker) marker = L.circleMarker(position, { radius: 8, color: '#175d95', fillOpacity: 1 }).addTo(map);
                 else marker.setLatLng(position);
                 if (circle) { map.removeLayer(circle); circle = null; }
-                if (accuracy && +accuracy.value > 0) circle = L.circle(position, {radius: +accuracy.value, color: '#175d95', weight: 1, fillOpacity: .1}).addTo(map);
+                if (accuracy && +accuracy.value > 0) circle = L.circle(position, { radius: +accuracy.value, color: '#175d95', weight: 1, fillOpacity: .1 }).addTo(map);
                 if (center) map.setView(position, 18);
             };
             const stop = () => { if (watch !== null) watch(); watch = null; };
@@ -58,7 +58,7 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
                 stop(); confirmed.value = '1'; status.textContent = 'Ubicación confirmada · ' + (source.value === 'GPS' ? 'GPS ±' + Math.round(+accuracy.value) + ' m' : source.value === 'EXISTING' ? 'Ubicación registrada' : 'Punto manual');
             });
             root.closest('form')?.addEventListener('submit', e => {
-                if (requireConfirmation && confirmed.value !== '1') { e.preventDefault(); status.textContent = 'Confirme la ubicación antes de guardar.'; root.scrollIntoView({block: 'center'}); }
+                if (requireConfirmation && confirmed.value !== '1') { e.preventDefault(); status.textContent = 'Confirme la ubicación antes de guardar.'; root.scrollIntoView({ block: 'center' }); }
                 else if (!requireConfirmation) stop();
             });
             window.addEventListener('pagehide', stop);
@@ -77,7 +77,7 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
                 status.textContent = 'Cargando fotografía al servidor…';
                 try {
                     const body = new FormData(); body.append('file', file);
-                    const result = await fetch(root.dataset.uploadUrl, {method: 'POST', body, credentials: 'same-origin', headers: {'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json'}});
+                    const result = await fetch(root.dataset.uploadUrl, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' } });
                     const data = await result.json();
                     if (!result.ok) throw new Error(data.errors?.file?.[0] || data.message || 'No se pudo cargar la fotografía.');
                     if (current !== generation) return;
@@ -99,6 +99,7 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
         document.querySelectorAll('[data-caseta-map-panel]').forEach(panel => {
             const map = makeMap(panel.querySelector('[data-caseta-map]')); if (!map) return;
             const status = panel.querySelector('[data-map-status]'), filters = panel.querySelector('form');
+            const shopIcon = L.icon({ iconUrl: panel.dataset.shopIcon, iconSize: [26, 26], iconAnchor: [13, 20], popupAnchor: [0, -18] });
             const markers = L.layerGroup().addTo(map); let aborter, timer, popupPan = false;
             const load = async () => {
                 aborter?.abort(); aborter = new AbortController();
@@ -106,7 +107,7 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
                 params.set('south', Math.max(-90, bounds.getSouth())); params.set('north', Math.min(90, bounds.getNorth()));
                 params.set('west', Math.max(-180, bounds.getWest())); params.set('east', Math.min(180, bounds.getEast()));
                 try {
-                    const res = await fetch(panel.dataset.pointsUrl + '?' + params, {credentials: 'same-origin', headers: {'Accept': 'application/json'}, signal: aborter.signal});
+                    const res = await fetch(panel.dataset.pointsUrl + '?' + params, { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, signal: aborter.signal });
                     if (!res.ok) throw new Error('No se pudieron consultar las casetas.');
                     const data = await res.json(); markers.clearLayers();
                     data.points.forEach(point => {
@@ -114,14 +115,17 @@ import {createMap as makeMap, captureBestPosition, locationError} from './map-su
                         const badge = document.createElement('span'); badge.className = 'state-badge state-' + point.control.color; badge.textContent = point.control.sequence || '·'; pin.append(badge);
                         if (point.declared_no_license) { const x = document.createElement('span'); x.className = 'caseta-x'; x.textContent = 'X'; pin.append(x); }
                         const pop = casetaPopup(point);
-                        L.marker([point.lat, point.lng], {icon: L.divIcon({html: pin, className: '', iconSize: [38, 38], iconAnchor: [19, 38]}), title: 'Caseta ' + point.number + ' · ' + point.license + ' · ' + point.control.label}).bindPopup(pop, {className:'caseta-map-popup', maxWidth:Math.max(180, Math.min(310, map.getSize().x - 48)), minWidth:0, maxHeight:360, autoPanPadding:[18,18]}).addTo(markers);
+                        L.marker([point.lat, point.lng], { icon: L.divIcon({ html: pin, className: '', iconSize: [38, 38], iconAnchor: [19, 38] }), title: 'Caseta ' + point.number + ' · ' + point.license + ' · ' + point.control.label }).bindPopup(pop, { className: 'caseta-map-popup', maxWidth: Math.max(180, Math.min(310, map.getSize().x - 48)), minWidth: 0, maxHeight: 360, autoPanPadding: [18, 18] }).addTo(markers);
                     });
                     (data.legacy_points || []).forEach(point => {
                         const pop = casetaPopup(point, true);
-                        L.circleMarker([point.lat, point.lng], {radius: 7, color: '#4b5563', fillColor: '#d1d5db', fillOpacity: .8, dashArray: '3 3'})
-                            .bindPopup(pop, {className:'caseta-map-popup', maxWidth:Math.max(180, Math.min(310, map.getSize().x - 48)), minWidth:0, maxHeight:360, autoPanPadding:[18,18]}).addTo(markers);
+                        L.marker([point.lat, point.lng], { icon: shopIcon, alt: 'Documento histórico de caseta', title: 'Consultar documento histórico' })
+                            .bindPopup(pop, { className: 'caseta-map-popup', maxWidth: Math.max(180, Math.min(310, map.getSize().x - 48)), minWidth: 0, maxHeight: 360, autoPanPadding: [18, 18] }).addTo(markers);
                     });
-                    status.textContent = data.points.length + ' casetas y ' + (data.legacy_points || []).length + ' documentos históricos pendientes en esta zona.' + (data.truncated ? ' Acerque el mapa para ver las restantes.' : '') + ' Actualización automática cada minuto.';
+                    const documents = data.legacy_total === 1 ? '1 documento histórico' : data.legacy_total + ' documentos históricos';
+                    const shops = data.total === 1 ? '1 caseta registrada' : data.total + ' casetas registradas';
+                    const summary = panel.dataset.historicalOnly === '1' ? documents : shops + ' y ' + documents;
+                    status.textContent = summary + ' en la zona visible.' + (data.truncated ? ' Acerque el mapa para ver más ubicaciones.' : '');
                 } catch (e) { if (e.name !== 'AbortError') status.textContent = 'No se pudo actualizar el mapa. Los puntos visibles corresponden a la última consulta; reintente.'; }
             };
             filters.addEventListener('submit', e => { e.preventDefault(); load(); });
