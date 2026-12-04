@@ -37,3 +37,14 @@
     font-weight: 600;
 }
 .field-result-summary strong { font-size: 1.35rem; }
+
+.caseta-map-frame > .field-actions { margin-bottom: .5rem; }
+.caseta-map-frame > [data-export-status]:empty { display: none; }
+.caseta-map-frame:fullscreen, .caseta-map-frame.is-expanded {
+    display: flex;
+    flex-direction: column;
+    padding: .75rem;
+    background: white;
+}
+.caseta-map-frame.is-expanded { position: fixed; inset: 0; z-index: 10000; }
+.caseta-map-frame:fullscreen .control-map, .caseta-map-frame.is-expanded .control-map { flex: 1; min-height: 0; }

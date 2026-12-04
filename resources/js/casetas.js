@@ -1,3 +1,4 @@
+import { setupMapActions } from './caseta-map-actions.js';
 import { casetaPopup } from './caseta-popup.js';
 import { createMap as makeMap, captureBestPosition, locationError } from './map-support.js';
 (() => {
@@ -98,6 +99,7 @@ import { createMap as makeMap, captureBestPosition, locationError } from './map-
 
         document.querySelectorAll('[data-caseta-map-panel]').forEach(panel => {
             const map = makeMap(panel.querySelector('[data-caseta-map]')); if (!map) return;
+            setupMapActions(panel.querySelector('[data-map-frame]'), map);
             const status = panel.querySelector('[data-map-status]'), filters = panel.querySelector('form');
             const shopIcon = L.icon({ iconUrl: panel.dataset.shopIcon, iconSize: [26, 26], iconAnchor: [13, 20], popupAnchor: [0, -18] });
             const markers = L.layerGroup().addTo(map); let aborter, timer, popupPan = false;

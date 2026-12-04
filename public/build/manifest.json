@@ -3,12 +3,18 @@
     "file": "assets/map-support-CBdepsFI.js",
     "name": "map-support"
   },
+  "node_modules/html-to-image/es/index.js": {
+    "file": "assets/es-DnAEnvrK.js",
+    "name": "es",
+    "src": "node_modules/html-to-image/es/index.js",
+    "isDynamicEntry": true
+  },
   "public/img/traffic.jpg": {
     "file": "assets/traffic-DXjVooVf.jpg",
     "src": "public/img/traffic.jpg"
   },
   "resources/css/casetas.css": {
-    "file": "assets/casetas-9906mpvS.css",
+    "file": "assets/casetas-B3_M_NhW.css",
     "name": "casetas",
     "names": [
       "casetas.css"
@@ -29,12 +35,15 @@
     ]
   },
   "resources/js/casetas.js": {
-    "file": "assets/casetas-BOSxEDaz.js",
+    "file": "assets/casetas-Cbi8Ae3c.js",
     "name": "casetas",
     "src": "resources/js/casetas.js",
     "isEntry": true,
     "imports": [
       "_map-support-CBdepsFI.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html-to-image/es/index.js"
     ]
   },
   "resources/js/certificate-capture.js": {
